@@ -1,435 +1,579 @@
 <!DOCTYPE html>
 <html lang="my">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Binance BTC Converter (Optimized)</title>
-    <style>
-        /* CSS: Website Design */
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #0b0e11;
-            color: #eaecef;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KLH BTC Converter V2.1</title> 
 
-        .container {
-            background-color: #1c232b;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-            width: 100%;
-            max-width: 500px;
-            border: 1px solid #2f3a43;
-            position: relative;
-        }
+<style>
+    :root {
+        --binance-yellow: #f0b90b;
+        --binance-green: #16c784;
+        --dark-bg: #0b0e11;
+        --card-bg: rgba(28, 35, 43, 0.85);
+        --input-bg: rgba(43, 53, 64, 0.75);
+        --text-color: #eaecef;
+        --error-color: #ff4d4d;
+        --subtract-color: #ff6f6f;
+        --select-hover: rgba(240, 185, 11, 0.1);
+        --select-active: rgba(240, 185, 11, 0.4);
+    }
 
-        .header-content {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            border-bottom: 2px solid #f0b90b;
-            padding-bottom: 10px;
-        }
+    body {
+        font-family: "Poppins", "Segoe UI", sans-serif;
+        background: radial-gradient(circle at top, #131722, #0b0e11 70%);
+        color: var(--text-color);
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh; 
+        overflow-y: auto; /* Ensure scrolling works on mobile */
+    }
 
-        h1 {
-            color: #f0b90b;
-            font-size: 28px;
-            margin: 0;
-        }
+    .container {
+        backdrop-filter: blur(10px);
+        background: var(--card-bg);
+        padding: 40px 30px;
+        border-radius: 20px;
+        box-shadow: 0 0 25px rgba(240, 185, 11, 0.1);
+        width: 90%;
+        max-width: 520px;
+        border: 1px solid rgba(240, 185, 11, 0.2);
+        animation: fadeIn 0.8s ease-in-out;
+    }
 
-        #livePrice {
-            font-size: 16px;
-            font-weight: bold;
-            color: #16c784; 
-            padding: 5px 10px;
-            background-color: #2b3540;
-            border-radius: 5px;
-            text-align: right;
-            border: 1px solid #16c784;
-            min-width: 150px;
-            transition: all 0.3s ease; /* Smooth transition for loading */
-        }
-        
-        /* Loading animation for a cleaner look */
-        .loading::after {
-            content: ' ...';
-            animation: pulse 1s infinite;
-        }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 
-        @keyframes pulse {
-            0% { opacity: 0.5; }
-            50% { opacity: 1; }
-            100% { opacity: 0.5; }
-        }
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid var(--binance-yellow);
+    }
 
-        .input-group {
-            margin-bottom: 20px;
-        }
+    /* 2. Custom Header/Logo Style */
+    h1 {
+        font-size: 26px;
+        color: var(--binance-yellow);
+        font-weight: 700;
+        text-shadow: 0 0 5px rgba(240, 185, 11, 0.5);
+        background: linear-gradient(90deg, #ffd84f, #f0b90b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.2;
+    }
+    
+    .logo-icon {
+        font-size: 1.2em;
+        font-weight: 900;
+        margin-right: 5px;
+        color: #fff;
+    }
+    /* END Custom Header/Logo Style */
 
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            color: #f5f5f5;
-        }
+    #livePrice {
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--binance-green);
+        padding: 6px 12px;
+        background-color: rgba(22, 199, 132, 0.1);
+        border-radius: 8px;
+        border: 1px solid var(--binance-green);
+        transition: all 0.3s ease;
+    }
 
-        input, select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #4a5a6a;
-            border-radius: 8px;
-            box-sizing: border-box;
-            background-color: #2b3540;
-            color: #eaecef;
-            font-size: 16px;
-        }
-        
-        button {
-            width: 100%;
-            padding: 15px;
-            background-color: #f0b90b;
-            color: #1c232b;
-            border: none;
-            border-radius: 8px;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-        }
+    .input-group {
+        margin-bottom: 22px;
+    }
 
-        .result-box {
-            margin-top: 30px;
-            padding: 20px;
-            background-color: #2b3540;
-            border-radius: 8px;
-            text-align: center;
-            border: 1px solid #f0b90b;
-        }
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 500;
+        color: #f7f7f7;
+    }
 
-        .result-box h2 {
-            margin-top: 0;
-            color: #f0b90b;
-            font-size: 22px;
-        }
+    input, select {
+        width: 100%;
+        padding: 12px 14px;
+        background-color: var(--input-bg);
+        border: 1px solid transparent;
+        border-radius: 10px;
+        color: var(--text-color);
+        font-size: 16px;
+        transition: all 0.3s ease;
+        -webkit-text-size-adjust: 100%; 
+    }
+    
+    #coinOptions {
+        height: 250px; 
+        overflow-y: scroll;
+        padding: 5px;
+        background-color: var(--input-bg);
+        border-radius: 10px;
+        border: 1px solid transparent;
+        transition: border-color 0.3s ease;
+    }
+    
+    #coinOptions:focus-within {
+        border-color: var(--binance-yellow);
+        box-shadow: 0 0 8px rgba(240, 185, 11, 0.3);
+        outline: none;
+    }
 
-        .result-amount {
-            font-size: 36px;
-            font-weight: bold;
-            color: #16c784;
-            word-break: break-all;
-        }
+    .coin-option {
+        display: flex;
+        align-items: center;
+        padding: 10px 12px;
+        margin: 2px 0;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: background-color 0.15s ease;
+        user-select: none;
+        touch-action: manipulation; /* 1. Prevent double-tap zoom/delay */
+    }
 
-        .info-message {
-            margin-top: 15px;
-            font-size: 13px;
-            color: #888;
-        }
+    .coin-option:hover {
+        background-color: var(--select-hover);
+    }
 
-        .error-message {
-            color: #ff4d4d;
-            text-align: center;
-            margin-top: 15px;
-            font-weight: bold;
+    .coin-option.selected {
+        background-color: var(--select-active);
+        color: #1c232b;
+        font-weight: 600;
+    }
+
+    .coin-option input[type="checkbox"] {
+        margin-right: 10px;
+        width: 16px;
+        height: 16px;
+        background: transparent;
+        border-color: var(--binance-yellow);
+    }
+
+    input:focus, select:focus {
+        border-color: var(--binance-yellow);
+        outline: none;
+        box-shadow: 0 0 8px rgba(240, 185, 11, 0.3);
+    }
+
+    #usdtSubtract {
+        color: var(--subtract-color);
+        font-weight: bold;
+    }
+
+    #usdtAmount {
+        color: var(--binance-green);
+        font-weight: bold;
+    }
+
+    button {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(90deg, #f0b90b, #ffd84f);
+        border: none;
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #1c232b;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(240, 185, 11, 0.3);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(240, 185, 11, 0.5);
+    }
+    
+    button:disabled {
+        background: #555;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    .result-box {
+        margin-top: 30px;
+        padding: 20px;
+        background-color: rgba(43, 53, 64, 0.6);
+        border: 1px solid var(--binance-yellow);
+        border-radius: 12px;
+        text-align: center;
+        animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .result-box h2 {
+        color: var(--binance-yellow);
+        margin: 0 0 8px;
+        font-size: 22px;
+    }
+    
+    .result-group-header {
+        color: var(--binance-yellow);
+        margin-bottom: 5px;
+        font-size: 16px;
+        text-align: left;
+    }
+
+    .result-amount-list {
+        font-size: 20px;
+        color: var(--binance-green);
+        font-weight: 700;
+        margin-bottom: 8px;
+        word-break: break-all;
+        text-align: left;
+        padding: 10px;
+        background-color: var(--input-bg);
+        border-radius: 8px;
+        line-height: 1.6;
+    }
+
+    .info-message {
+        font-size: 13px;
+        color: #bbb;
+        margin-top: 5px;
+        line-height: 1.4;
+    }
+
+    .error-message {
+        margin-top: 15px;
+        color: var(--error-color);
+        font-weight: 600;
+        text-align: center;
+    }
+
+    #resultPairInfo {
+        font-size: 14px;
+        color: #aaa;
+        border-top: 1px dashed #444;
+        margin-top: 15px;
+        padding-top: 10px;
+        text-align: left;
+    }
+
+    #resultPairInfo .subtracted {
+        color: var(--subtract-color);
+        font-weight: bold;
+    }
+
+    #resultPairInfo strong {
+        color: var(--binance-green);
+    }
+
+    @media (max-width: 550px) {
+        .container { 
+            padding: 20px 15px; 
+            width: 95%; 
         }
-    </style>
+        h1 { font-size: 22px; }
+        #livePrice { font-size: 13px; padding: 4px 8px; }
+        button { font-size: 16px; padding: 12px; }
+    }
+</style>
 </head>
 <body>
-
 <div class="container">
-    
     <div class="header-content">
-        <h1>BTC Based Converter</h1>
-        <div id="livePrice" class="loading">Loading BTC/USDT</div>
+        <h1><span class="logo-icon">₿</span> KLH BTC Converter V2.1</h1>
+        <div id="livePrice" class="loading">Loading...</div>
     </div>
 
     <div class="input-group">
-        <label for="btcUsdtPrice">1. လက်ရှိ BTC/USDT စျေးနှုန်း:</label>
-        <input type="text" id="btcUsdtPrice" placeholder="ဥပမာ: 123759" required>
-        <div class="info-message">သင့်ရဲ့ Reference BTC/USDT စျေးနှုန်းကို ထည့်ပါ။</div>
+        <label for="usdtAmount">Base USDT (0.0000001 BTC)</label>
+        <input type="text" id="usdtAmount" readonly placeholder="Auto-filled">
+        <div class="info-message">Live BTC စျေးနှုန်းအပေါ် မူတည်ပြီး 0.0000001 BTC = USDT ပမာဏ အလိုအလျောက် တွက်ချက်ပါမည်။</div>
     </div>
 
     <div class="input-group">
-        <label for="usdtAmount">2. သင်သုံးမည့် USDT ပမာဏ:</label>
-        <input type="text" id="usdtAmount" placeholder="ဥပမာ: 0.0113" required>
+        <label for="usdtSubtract">နှုတ်ရန် USDT (Fee/Reserve)</label>
+        <input type="number" id="usdtSubtract" value="0.0009" step="0.00000001" min="0">
+        <div class="info-message">Base USDT မှ ဒီပမာဏကို နှုတ်ပြီး အနောက်ဆုံး ရလဒ်တွက်ပါမည်။</div>
     </div>
-
+    
     <div class="input-group">
-        <label for="targetCoin">3. ပြောင်းလိုသော Base Coin:</label>
-        <select id="targetCoin">
-            <option value="1INCH">1INCH</option>
-            <option value="AAVE">AAVE</option>
-            <option value="ADA">ADA</option>
-            <option value="AGLD">AGLD</option>
-            <option value="ALGO">ALGO</option>
-            <option value="ANKR">ANKR</option>
-            <option value="APE">APE</option>
-            <option value="AR">AR</option>
-            <option value="ARB">ARB</option>
-            <option value="ARPA">ARPA</option>
-            <option value="ATOM">ATOM</option>
-            <option value="AUCTION">AUCTION</option>
-            <option value="AUDIO">AUDIO</option>
-            <option value="AVAX">AVAX</option>
-            <option value="AXS">AXS</option>
-            <option value="BAT">BAT</option>
-            <option value="BCH">BCH</option>
-            <option value="BNB">BNB</option>
-            <option value="CAKE">CAKE</option>
-            <option value="CELO">CELO</option>
-            <option value="CFX">CFX</option>
-            <option value="CHR">CHR</option>
-            <option value="CHZ">CHZ</option>
-            <option value="COMP">COMP</option>
-            <option value="COTI">COTI</option>
-            <option value="CRV">CRV</option>
-            <option value="CTK">CTK</option>
-            <option value="CTSI">CTSI</option>
-            <option value="DASH">DASH</option>
-            <option value="DATA">DATA</option>
-            <option value="DIA">DIA</option>
-            <option value="DOGE">DOGE</option>
-            <option value="DOT">DOT</option>
-            <option value="DUSK">DUSK</option>
-            <option value="DYDX">DYDX</option>
-            <option value="EGLD">EGLD</option>
-            <option value="ENA">ENA</option>
-            <option value="ENJ">ENJ</option>
-            <option value="ENS">ENS</option>
-            <option value="ETC">ETC</option>
-            <option value="ETH">ETH</option>
-            <option value="FET">FET</option>
-            <option value="FIL">FIL</option>
-            <option value="FLOW">FLOW</option>
-            <option value="FLUX">FLUX</option>
-            <option value="GALA">GALA</option>
-            <option value="GAS">GAS</option>
-            <option value="GLM">GLM</option>
-            <option value="GRT">GRT</option>
-            <option value="HBAR">HBAR</option>
-            <option value="HIVE">HIVE</option>
-            <option value="ICP">ICP</option>
-            <option value="ICX">ICX</option>
-            <option value="ID">ID</option>
-            <option value="INJ">INJ</option>
-            <option value="IOTA">IOTA</option>
-            <option value="IOTX">IOTX</option>
-            <option value="JST">JST</option>
-            <option value="KAVA">KAVA</option>
-            <option value="KNC">KNC</option>
-            <option value="KSM">KSM</option>
-            <option value="LINK">LINK</option>
-            <option value="LPT">LPT</option>
-            <option value="LRC">LRC</option>
-            <option value="LTC">LTC</option>
-            <option value="MANA">MANA</option>
-            <option value="MINA">MINA</option>
-            <option value="MOVR">MOVR</option>
-            <option value="MTL">MTL</option>
-            <option value="NEAR">NEAR</option>
-            <option value="NEO">NEO</option>
-            <option value="NMR">NMR</option>
-            <option value="OGN">OGN</option>
-            <option value="OM">OM</option>
-            <option value="ONG">ONG</option>
-            <option value="ONT">ONT</option>
-            <option value="OP">OP</option>
-            <option value="OXT">OXT</option>
-            <option value="PAXG">PAXG</option>
-            <option value="PEOPLE">PEOPLE</option>
-            <option value="POWR">POWR</option>
-            <option value="PYR">PYR</option>
-            <option value="QNT">QNT</option>
-            <option value="RARE">RARE</option>
-            <option value="REQ">REQ</option>
-            <option value="RLC">RLC</option>
-            <option value="ROSE">ROSE</option>
-            <option value="RUNE">RUNE</option>
-            <option value="SAND">SAND</option>
-            <option value="SEI">SEI</option>
-            <option value="SNX">SNX</option>
-            <option value="SOL">SOL</option>
-            <option value="STORJ">STORJ</option>
-            <option value="STX">STX</option>
-            <option value="SUI">SUI</option>
-            <option value="SUPER">SUPER</option>
-            <option value="SUSHI">SUSHI</option>
-            <option value="SXP">SXP</option>
-            <option value="SYS">SYS</option>
-            <option value="THETA">THETA</option>
-            <option value="TRB">TRB</option>
-            <option value="TRX">TRX</option>
-            <option value="UMA">UMA</option>
-            <option value="UNI">UNI</option>
-            <option value="VET">VET</option>
-            <option value="WAN">WAN</option>
-            <option value="WAXP">WAXP</option>
-            <option value="WLD">WLD</option>
-            <option value="XLM">XLM</option>
-            <option value="XRP">XRP</option>
-            <option value="XTZ">XTZ</option>
-            <option value="YFI">YFI</option>
-            <option value="YGG">YGG</option>
-            <option value="ZEC">ZEC</option>
-            <option value="ZRX">ZRX</option>
-            <option value="CUSTOM">--- အခြား Coin/Symbol ကိုယ်တိုင်ရိုက်ထည့်ရန် ---</option>
+        <label for="selectionMode">ရွေးချယ်မှု ပုံစံ</label>
+        <select id="selectionMode">
+            <option value="GROUP">Coin Group</option>
+            <option value="MANUAL">Manual Selection (စိတ်ကြိုက်ရွေးချယ်ရန်)</option>
         </select>
-        <input type="text" id="customCoinInput" placeholder="ဥပမာ: ETH အတွက် ETH" style="display:none; margin-top: 5px;">
     </div>
 
-    <button onclick="calculateAmount()">ပြောင်းလဲရန် (Calculate)</button>
+    <div class="input-group" id="groupSelectGroup">
+        <label for="coinGroup">ပြောင်းလိုသော Group</label>
+        <select id="coinGroup">
+            <option value="A">Group A (1INCH to AUDIO)</option>
+            <option value="B">Group B (AVAX to CHZ)</option>
+            <option value="C">Group C (COMP to DATA)</option>
+            <option value="D">Group D (DIA to FIL)</option>
+            <option value="E">Group E (FLOW to IOTA)</option>
+            <option value="F">Group F (IOTX to LPT)</option>
+            <option value="G">Group G (LRC to OXT)</option>
+            <option value="H">Group H (PAXG to SNX)</option>
+            <option value="I">Group I (SOL to ZRX)</option>
+        </select>
+    </div>
 
-    <div class="result-box" id="resultBox" style="display: none;">
-        <h2>ရလဒ်: လိုချင်သော <span id="targetCoinName">1INCH</span> ပမာဏ</h2>
-        <div class="result-amount" id="resultAmount">...</div>
-        <div id="resultPairInfo" style="margin-top: 10px; font-size: 14px; color: #aaa;"></div>
+    <div class="input-group" id="manualSelectGroup" style="display:none;">
+        <label>စိတ်ကြိုက်ရွေးချယ်လိုသော Coin များ (Max 25)</label>
+        <div id="coinOptions" tabindex="0">
+            </div>
+        <div class="info-message" id="manualSelectMessage">ရွေးချယ်ထားသော Coin အရေအတွက်: 0</div>
+    </div>
+
+    <button onclick="calculateAmountByMode()">ပြောင်းလဲရန်</button>
+
+    <div class="result-box" id="resultBox" style="display:none;">
+        <h2 id="resultGroupHeader" class="result-group-header">ရလဒ်: Group A</h2>
+        <div class="result-amount-list" id="resultAmountList">...</div>
+        <div id="resultPairInfo"></div>
     </div>
 
     <div class="error-message" id="errorMessage"></div>
-
 </div>
 
 <script>
-    // JavaScript: Calculation Logic
-    
+    const TARGET_BTC_VALUE = 0.0000001; 
     const BINANCE_TICKER_API = "https://api.binance.com/api/v3/ticker/price?symbol=";
+    let liveBtcPrice = null;
+    const MAX_CUSTOM_SELECTION = 25;
+    let selectedManualCoins = [];
+    
+    const COIN_GROUPS = {
+        'A': ['1INCH', 'AAVE', 'ADA', 'AGLD', 'ALGO', 'ANKR', 'APE', 'AR', 'ARB', 'ARPA', 'ATOM', 'AUCTION', 'AUDIO'],
+        'B': ['AVAX', 'AXS', 'BAT', 'BCH', 'BNB', 'CAKE', 'CELO', 'CFX', 'CHR', 'CHZ'],
+        'C': ['COMP', 'COTI', 'CRV', 'CTK', 'CTSI', 'DASH', 'DATA'],
+        'D': ['DIA', 'DOGE', 'DOT', 'DUSK', 'DYDX', 'EGLD', 'ENA', 'ENJ', 'ENS', 'ETC', 'ETH', 'FET', 'FIL'],
+        'E': ['FLOW', 'FLUX', 'GALA', 'GAS', 'GLM', 'GRT', 'HBAR', 'HIVE', 'ICP', 'ICX', 'ID', 'INJ', 'IOTA'],
+        'F': ['IOTX', 'JST', 'KAVA', 'KNC', 'KSM', 'LINK', 'LPT'],
+        'G': ['LRC', 'LTC', 'MANA', 'MINA', 'MOVR', 'MTL', 'NEAR', 'NEO', 'NMR', 'OGN', 'OM', 'ONG', 'ONT', 'OP', 'OXT'],
+        'H': ['PAXG', 'PEOPLE', 'POWR', 'PYR', 'QNT', 'RARE', 'REQ', 'RLC', 'ROSE', 'RUNE', 'SAND', 'SEI', 'SNX'],
+        'I': ['SOL', 'STORJ', 'STX', 'SUI', 'SUPER', 'SUSHI', 'SXP', 'SYS', 'THETA', 'TRB', 'TRX', 'UMA', 'UNI', 'VET', 'WAN', 'WAXP', 'WLD', 'XLM', 'XRP', 'XTZ', 'YFI', 'YGG', 'ZEC', 'ZRX']
+    };
+    const ALL_COINS = Object.values(COIN_GROUPS).flat();
+    
+    // (unchanged helper functions: fetchLiveBtcPrice, updateUsdtField, fetchCoinPrice, showError, calculateAmounts, calculateAmountByMode)
 
-    // Live BTC Price ကို ဆွဲယူပြီး ၃ စက္ကန့်တိုင်း ပြသပေးသည်
     async function fetchLiveBtcPrice() {
-        const livePriceElement = document.getElementById('livePrice');
-        // Loading state ကို ချက်ချင်းပြရန်
-        livePriceElement.classList.add('loading');
-        livePriceElement.textContent = `BTC/USDT:`; 
-        
+        const el = document.getElementById('livePrice');
+        el.textContent = "Loading...";
         try {
-            const response = await fetch(BINANCE_TICKER_API + 'BTCUSDT');
-            if (!response.ok) throw new Error('Could not fetch BTC price.');
-            
-            const data = await response.json();
-            const btcPrice = parseFloat(data.price);
-            
-            livePriceElement.textContent = `BTC/USDT: $${btcPrice.toFixed(2)}`;
-
-        } catch (error) {
-            console.error("Error fetching live BTC price:", error);
-            livePriceElement.textContent = `BTC/USDT: Error`;
-        } finally {
-            // Fetch ပြီးတာနဲ့ Loading state ကို ဖယ်ရှားရန်
-            livePriceElement.classList.remove('loading');
+            const res = await fetch(BINANCE_TICKER_API + 'BTCUSDT');
+            const data = await res.json();
+            liveBtcPrice = parseFloat(data.price);
+            el.textContent = `BTC/USDT: $${liveBtcPrice.toFixed(2)}`;
+            updateUsdtField();
+        } catch {
+            el.textContent = "Error fetching price";
         }
     }
 
-    // Target Coin Select Box ပြောင်းရင် Custom Input ကို ပေါ်/ဖျောက် လုပ်သည်
-    document.getElementById('targetCoin').addEventListener('change', function() {
-        const customInput = document.getElementById('customCoinInput');
-        const selectedValue = this.value;
-        const targetCoinNameElement = document.getElementById('targetCoinName');
-        
-        if (selectedValue === 'CUSTOM') {
-            customInput.style.display = 'block';
-            targetCoinNameElement.textContent = 'CUSTOM COIN';
-        } else {
-            customInput.style.display = 'none';
-            targetCoinNameElement.textContent = selectedValue;
+    function updateUsdtField() {
+        const el = document.getElementById('usdtAmount');
+        if (liveBtcPrice) {
+            el.value = (TARGET_BTC_VALUE * liveBtcPrice).toFixed(8); 
         }
-    });
+    }
 
-    // တွက်ချက်မှု လုပ်ဆောင်သည့် function
-    async function calculateAmount() {
-        // Input fields များမှ တန်ဖိုးများ ရယူခြင်း
-        const btcUsdtPriceInput = document.getElementById('btcUsdtPrice').value.trim();
-        const usdtAmountInput = document.getElementById('usdtAmount').value.trim();
-        let targetCoin = document.getElementById('targetCoin').value;
+    async function fetchCoinPrice(coin) {
+        const pair = coin + 'BTC';
+        try {
+            const res = await fetch(BINANCE_TICKER_API + pair);
+            const data = await res.json();
+            if (data.symbol === pair) {
+                return parseFloat(data.price);
+            }
+            throw new Error('Pair not found');
+        } catch {
+            return null; 
+        }
+    }
+
+    function showError(msg) {
+        document.getElementById('errorMessage').textContent = msg;
+    }
+
+    async function calculateAmounts(coins, resultTitle) {
+        showError('');
+        if (!liveBtcPrice) return showError('BTC စျေးနှုန်း မရရှိသေးပါ။');
+        if (coins.length === 0) return showError('တွက်ချက်ရန် Coin အနည်းဆုံး တစ်ခု ရွေးချယ်ပါ။');
+
+        const calculateButton = document.querySelector('button');
+        calculateButton.textContent = `တွက်ချက်နေပါသည်... (${coins.length} ခု)`;
+        calculateButton.disabled = true;
+
+        const baseUsdt = TARGET_BTC_VALUE * liveBtcPrice;
+        const subtract = parseFloat(document.getElementById('usdtSubtract').value || 0);
         
-        // Custom Coin ရွေးထားရင် Input Field ကနေ ယူသည်
-        if (targetCoin === 'CUSTOM') {
-            targetCoin = document.getElementById('customCoinInput').value.trim().toUpperCase();
-            if (!targetCoin) {
-                document.getElementById('errorMessage').textContent = '❗️ Custom Coin Symbol ကို ထည့်သွင်းပါ။';
-                return;
+        if (subtract < 0 || subtract >= baseUsdt) {
+            calculateButton.textContent = 'ပြောင်းလဲရန်';
+            calculateButton.disabled = false;
+            return showError(`နှုတ်ပမာဏ မမှန်ပါ။ Base USDT (${baseUsdt.toFixed(8)}) ထက် နည်းရပါမည်။`);
+        }
+
+        const finalUsdt = baseUsdt - subtract;
+        const finalBtc = finalUsdt / liveBtcPrice;
+
+        const results = [];
+        let missingCount = 0;
+
+        for (let i = 0; i < coins.length; i++) {
+            const coin = coins[i];
+            calculateButton.textContent = `တွက်ချက်နေပါသည်... (${i + 1} / ${coins.length} - ${coin})`;
+            const coinPrice = await fetchCoinPrice(coin);
+
+            if (coinPrice !== null) {
+                const amount = finalBtc / coinPrice;
+                results.push(amount.toFixed(8)); 
+            } else {
+                results.push(`[${coin} Error]`);
+                missingCount++;
             }
         }
 
-        const targetPairSymbol = targetCoin + 'BTC';
-        document.getElementById('targetCoinName').textContent = targetCoin;
+        document.getElementById('resultGroupHeader').textContent = `${resultTitle} (${coins.length - missingCount}/${coins.length} Pairs)`;
+        document.getElementById('resultAmountList').textContent = results.join(', ');
+        
+        document.getElementById('resultPairInfo').innerHTML = 
+            `Base: ${baseUsdt.toFixed(8)} USDT<br>
+            <span class="subtracted">- ${subtract.toFixed(8)} USDT</span><br>
+            <strong>Final: ${finalUsdt.toFixed(8)} USDT</strong> (≈${finalBtc.toFixed(10)} BTC)`;
 
-        const resultBox = document.getElementById('resultBox');
-        const resultAmountElement = document.getElementById('resultAmount');
-        const resultPairInfoElement = document.getElementById('resultPairInfo');
-        const errorMessageElement = document.getElementById('errorMessage');
+        document.getElementById('resultBox').style.display = 'block';
+        
+        calculateButton.textContent = 'ပြောင်းလဲရန်';
+        calculateButton.disabled = false;
 
-        // Reset UI
-        resultBox.style.display = 'none';
-        errorMessageElement.textContent = '';
-        resultAmountElement.textContent = '...';
+        if (missingCount > 0) {
+            showError(`❌ Coin ${missingCount} ခု အတွက် စျေးနှုန်း မရရှိပါ`);
+        }
+    }
 
-        // Input Validation
-        const btcUsdtPrice = parseFloat(btcUsdtPriceInput);
-        const usdtAmount = parseFloat(usdtAmountInput);
+    function calculateAmountByMode() {
+        const mode = document.getElementById('selectionMode').value;
+        let coinsToCalculate = [];
+        let resultTitle = "ရလဒ်";
 
-        if (isNaN(btcUsdtPrice) || isNaN(usdtAmount) || btcUsdtPrice <= 0 || usdtAmount <= 0) {
-            errorMessageElement.textContent = '❗️ ကျေးဇူးပြု၍ စျေးနှုန်းနှင့် ပမာဏကို မှန်ကန်စွာ ထည့်သွင်းပါ။';
+        if (mode === 'GROUP') {
+            const selectedGroup = document.getElementById('coinGroup').value;
+            coinsToCalculate = COIN_GROUPS[selectedGroup] || [];
+            resultTitle = `ရလဒ်: Group ${selectedGroup}`;
+        } else if (mode === 'MANUAL') {
+            coinsToCalculate = selectedManualCoins;
+            
+            if (coinsToCalculate.length === 0) {
+                return showError('စိတ်ကြိုက်ရွေးချယ်ရန် Coin အနည်းဆုံး တစ်ခု ရွေးချယ်ပါ။');
+            }
+            if (coinsToCalculate.length > MAX_CUSTOM_SELECTION) {
+                return showError(`ရွေးချယ်နိုင်သော အများဆုံး Coin အရေအတွက်မှာ ${MAX_CUSTOM_SELECTION} ခု ဖြစ်ပါသည်။`);
+            }
+            resultTitle = "ရလဒ်: Custom Selection";
+        }
+
+        calculateAmounts(coinsToCalculate, resultTitle);
+    }
+
+    // --- NEW: Custom Selection Logic for Mobile ---
+
+    function generateCoinOptions() {
+        const container = document.getElementById('coinOptions');
+        container.innerHTML = '';
+        container.removeEventListener('click', handleCoinSelection); // Remove click listener if present
+        container.removeEventListener('touchstart', handleCoinSelection); // Remove touch listener if present
+
+        ALL_COINS.forEach(coin => {
+            const isSelected = selectedManualCoins.includes(coin);
+            
+            const div = document.createElement('div');
+            div.className = 'coin-option' + (isSelected ? ' selected' : '');
+            div.setAttribute('data-coin', coin);
+            div.innerHTML = `<input type="checkbox" ${isSelected ? 'checked' : ''} disabled> ${coin}`;
+            
+            // 1. Mobile Fix: Add touchstart and click listeners
+            div.addEventListener('click', handleCoinSelection);
+            div.addEventListener('touchstart', handleCoinSelection); // Handle touch for immediate response
+            
+            container.appendChild(div);
+        });
+        updateManualSelectMessage();
+    }
+    
+    function handleCoinSelection(event) {
+        // Prevent default action (like scrolling/double-tap zoom)
+        // Only prevent on touchstart to allow scrolling if user drags
+        if (event.type === 'touchstart') {
+             event.preventDefault(); 
+        } else if (event.type === 'click' && event.touches && event.touches.length) {
+            // Ignore click event if it was triggered by touchstart (to prevent double handling)
             return;
         }
 
-        // Loading state
-        resultAmountElement.textContent = 'Loading...';
-        resultBox.style.display = 'block';
-        resultPairInfoElement.textContent = `(${targetPairSymbol} ၏ စျေးနှုန်းကို ဆွဲယူနေပါသည်...)`;
+        const optionDiv = event.currentTarget;
+        const coin = optionDiv.getAttribute('data-coin');
+        const checkbox = optionDiv.querySelector('input[type="checkbox"]');
+        
+        const index = selectedManualCoins.indexOf(coin);
 
-        try {
-            // Target Coin/BTC ၏ စျေးနှုန်းကို API မှ ဆွဲထုတ်ခြင်း
-            const response = await fetch(BINANCE_TICKER_API + targetPairSymbol);
-            if (!response.ok) {
-                // Pair မရှိပါက Error ပြသည်
-                throw new Error(`Binance API တွင် ${targetPairSymbol} pair မရှိပါ။ (Symbol မှန်/မမှန် စစ်ဆေးပါ)`);
+        if (index > -1) {
+            // Deselect
+            selectedManualCoins.splice(index, 1);
+            optionDiv.classList.remove('selected');
+            checkbox.checked = false;
+        } else {
+            // Select (with max limit check)
+            if (selectedManualCoins.length < MAX_CUSTOM_SELECTION) {
+                selectedManualCoins.push(coin);
+                optionDiv.classList.add('selected');
+                checkbox.checked = true;
+            } else {
+                showError(`ရွေးချယ်နိုင်သော အများဆုံး Coin အရေအတွက်မှာ ${MAX_CUSTOM_SELECTION} ခု ဖြစ်ပါသည်။`);
             }
-            const data = await response.json();
-            const targetBtcPrice = parseFloat(data.price); 
-
-            if (isNaN(targetBtcPrice) || targetBtcPrice <= 0) {
-                throw new Error(`${targetPairSymbol} ၏ စျေးနှုန်း မမှန်ကန်ပါ။`);
-            }
-
-            // --- တွက်ချက်မှု (Conversion Logic) ---
-            const totalBtcValue = usdtAmount / btcUsdtPrice;
-            const targetCoinAmount = totalBtcValue / targetBtcPrice;
-            
-            // ----------------------------------------
-            
-            // ရလဒ် ပြသခြင်း (ဒဿမ ၁၈ နေရာအထိ တိကျစွာ ပြသခြင်း)
-            const finalAmount = targetCoinAmount.toFixed(18); 
-            
-            resultAmountElement.textContent = finalAmount;
-            
-            // အချက်အလက်များ ပြန်ပြခြင်း
-            resultPairInfoElement.textContent = 
-                `${targetCoin} / BTC စျေးနှုန်း (API): ${targetBtcPrice.toFixed(18)} BTC`;
-
-        } catch (error) {
-            console.error(error);
-            resultBox.style.display = 'none';
-            errorMessageElement.textContent = `❌ Error: ${error.message}`;
         }
+        updateManualSelectMessage();
+        // Stop immediate propagation to prevent triggering parent elements
+        event.stopPropagation(); 
     }
 
-    // စာမျက်နှာ စတင်သည့်အခါ လုပ်ဆောင်ရန်များ
-    document.addEventListener('DOMContentLoaded', () => {
-        // Default Value ထည့်ပေးခြင်း
-        document.getElementById('btcUsdtPrice').value = '123759'; 
-        document.getElementById('usdtAmount').value = '0.0113'; 
-        document.getElementById('targetCoinName').textContent = '1INCH'; 
+    function updateManualSelectMessage() {
+        const count = selectedManualCoins.length;
+        const messageEl = document.getElementById('manualSelectMessage');
+        messageEl.textContent = `ရွေးချယ်ထားသော Coin အရေအတွက်: ${count}`;
         
-        // Live Price စတင်ခေါ်ယူခြင်း (၃ စက္ကန့်တိုင်း)
-        fetchLiveBtcPrice(); 
-        setInterval(fetchLiveBtcPrice, 3000); 
+        if (count > MAX_CUSTOM_SELECTION) {
+            messageEl.style.color = 'var(--error-color)';
+        } else {
+            messageEl.style.color = '#bbb';
+        }
+    }
+    
+    // Function to handle selection mode change
+    document.getElementById('selectionMode').addEventListener('change', function() {
+        const mode = this.value;
+        const groupEl = document.getElementById('groupSelectGroup');
+        const manualEl = document.getElementById('manualSelectGroup');
+        
+        if (mode === 'GROUP') {
+            groupEl.style.display = 'block';
+            manualEl.style.display = 'none';
+        } else { // MANUAL
+            groupEl.style.display = 'none';
+            manualEl.style.display = 'block';
+            generateCoinOptions(); 
+        }
     });
-</script>
 
+    // Initialize and refresh BTC price
+    fetchLiveBtcPrice();
+    setInterval(fetchLiveBtcPrice, 5000); 
+    
+    // Initially generate the custom coin options (but keep the div hidden)
+    generateCoinOptions();
+</script>
 </body>
 </html>
